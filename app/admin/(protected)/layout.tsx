@@ -15,7 +15,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
             <div className="flex items-center gap-4">
               <Button asChild variant="ghost" size="sm">
-                <Link href="/">Siteyi Görüntüle</Link>
+                <Link href="/tr">Siteyi Görüntüle</Link>
               </Button>
               <form action="/api/admin/logout" method="POST">
                 <Button type="submit" variant="outline" size="sm">

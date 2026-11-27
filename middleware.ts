@@ -45,7 +45,8 @@ export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") || ""
 
   /* 0️⃣ WWW + TRAILING SLASH — tek geçişte normalize (redirect zincirini önler) */
-  const isNonWww = host === "taslawfirm.com.tr" && !host.startsWith("localhost")
+  const normalizedHost = host.split(":")[0].toLowerCase()
+  const isNonWww = normalizedHost === "taslawfirm.com.tr"
   const hasTrailingSlash = pathname !== "/" && pathname.endsWith("/")
 
   if (isNonWww || hasTrailingSlash) {
@@ -60,14 +61,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, { status: 301 })
   }
 
-
-
   /* YENİ: ESKİ WORDPRESS KALINTILARINI YUT (#1 SEO FIX) */
+  // Sadece /tr/makaleler dışındaki yollarda (örn. /?cat=5) veya sayısal WordPress cat ID'lerinde yönlendir
   if (searchParams.has("cat")) {
-    const url = request.nextUrl.clone()
-    url.searchParams.delete("cat")
-    url.pathname = "/tr/makaleler"
-    return NextResponse.redirect(url, { status: 301 })
+    const catValue = searchParams.get("cat") || ""
+    if (pathname !== "/tr/makaleler" || /^\d+$/.test(catValue)) {
+      const url = request.nextUrl.clone()
+      url.searchParams.delete("cat")
+      url.pathname = "/tr/makaleler"
+      return NextResponse.redirect(url, { status: 301 })
+    }
   }
 
   /* 1️⃣ STATIC FILES VE API'YE DOKUNMA */

@@ -24,7 +24,7 @@ export default function PracticeAreaNotFound() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/">Go Home</Link>
+                <Link href="/en">Go Home</Link>
               </Button>
             </div>
           </div>

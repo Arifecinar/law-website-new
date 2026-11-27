@@ -2,7 +2,6 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import Script from "next/script"
 import { Playfair_Display, Lora } from "next/font/google"
-import { headers } from "next/headers"
 import "./globals.css"
 import { FloatingContact } from "@/components/floating-contact"
 import { SITE_CONFIG } from "@/lib/constants"
@@ -98,16 +97,13 @@ export const viewport: Viewport = {
   themeColor: "#FFFFFF",
 }
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const headersList = await headers()
-  const locale = headersList.get("x-locale") || "tr"
-
   return (
-    <html lang={locale}>
+    <html lang="tr">
 
       <body className={`${lora.variable} ${playfair.variable} font-sans antialiased`}>
         {children}

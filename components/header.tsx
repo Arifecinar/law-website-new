@@ -3,8 +3,62 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Menu, X, User, ChevronDown } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
+
+const TR_TO_EN_ROUTES: Record<string, string> = {
+  "/tr": "/en",
+  "/tr/hakkimizda": "/en/about",
+  "/tr/iletisim": "/en/contact",
+  "/tr/makaleler": "/en/articles",
+  "/tr/calisma-alanlari": "/en/practice-areas",
+  "/tr/online-randevu": "/en/appointment",
+}
+
+const EN_TO_TR_ROUTES: Record<string, string> = Object.fromEntries(
+  Object.entries(TR_TO_EN_ROUTES).map(([tr, en]) => [en, tr]),
+)
+
+const TR_TO_EN_PRACTICE_SLUGS: Record<string, string> = {
+  "is-hukuku": "employment",
+  "gayrimenkul-hukuku": "real-estate",
+  "miras-hukuku": "estate-planning",
+  "ceza-hukuku": "litigation",
+  "ticaret-hukuku": "corporate",
+}
+
+const EN_TO_TR_PRACTICE_SLUGS: Record<string, string> = Object.fromEntries(
+  Object.entries(TR_TO_EN_PRACTICE_SLUGS).map(([tr, en]) => [en, tr]),
+)
+
+/** Resolve the target URL for the opposite locale without producing 404 or redirect paths. */
+function getAlternateLocalePath(pathname: string, locale: "tr" | "en"): string {
+  const normalized = pathname !== "/" ? pathname.replace(/\/+$/, "") : pathname
+
+  if (locale === "tr") {
+    if (TR_TO_EN_ROUTES[normalized]) return TR_TO_EN_ROUTES[normalized]
+    if (normalized.startsWith("/tr/calisma-alanlari/")) {
+      const slug = normalized.slice("/tr/calisma-alanlari/".length)
+      const enSlug = TR_TO_EN_PRACTICE_SLUGS[slug]
+      return enSlug ? `/en/practice-areas/${enSlug}` : "/en/practice-areas"
+    }
+    if (normalized.startsWith("/tr/makaleler/")) {
+      return "/en/articles"
+    }
+    return "/en"
+  }
+
+  if (EN_TO_TR_ROUTES[normalized]) return EN_TO_TR_ROUTES[normalized]
+  if (normalized.startsWith("/en/practice-areas/")) {
+    const slug = normalized.slice("/en/practice-areas/".length)
+    const trSlug = EN_TO_TR_PRACTICE_SLUGS[slug]
+    return trSlug ? `/tr/calisma-alanlari/${trSlug}` : "/tr/calisma-alanlari"
+  }
+  if (normalized.startsWith("/en/articles/")) {
+    return "/tr/makaleler"
+  }
+  return "/tr"
+}
 
 // Navigation configuration per locale
 const NAV_CONFIG = {
@@ -66,24 +120,19 @@ export function Header() {
   const locale = pathname.startsWith("/en") ? "en" : "tr"
   const nav = (NAV_CONFIG as any)[locale]
 
+  // Keep <html lang> aligned with the active route without calling headers() in RootLayout
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = locale
+    }
+  }, [locale])
+
   const isActive = (href: string) => pathname === href || (href !== nav.home.href && pathname.startsWith(href))
 
-  // Language switcher: map current path to the other locale
+  // Language switcher: map current path to the opposite locale without 404/redirect hops
   const switchLocale = locale === "tr" ? "en" : "tr"
   const switchLabel = locale === "tr" ? "EN" : "TR"
-  const switchHref = locale === "tr"
-    ? pathname.replace(/^\/tr/, "/en")
-      .replace("/hakkimizda", "/about")
-      .replace("/iletisim", "/contact")
-      .replace("/makaleler", "/articles")
-      .replace("/calisma-alanlari", "/practice-areas")
-      .replace("/online-randevu", "/appointment")
-    : pathname.replace(/^\/en/, "/tr")
-      .replace("/about", "/hakkimizda")
-      .replace("/contact", "/iletisim")
-      .replace("/articles", "/makaleler")
-      .replace("/practice-areas", "/calisma-alanlari")
-      .replace("/appointment", "/online-randevu")
+  const switchHref = getAlternateLocalePath(pathname, locale)
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b border-border shadow-sm">

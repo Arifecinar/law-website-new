@@ -18,6 +18,9 @@ const nextConfig = {
   // Trailing slash kapalılığı: Next.js App Router standart yapılandırması (middleware ile çakışmayı önler)
   trailingSlash: false,
 
+  // Tüm botlar/tarayıcılar için dinamik sayfalarda da metadata'yı (canonical, hreflang, title) doğrudan <head> içine yaz
+  htmlLimitedBots: /.*/,
+
   // ──────────────────────────────────────────────────────────────────────
   // PERMANENT REDIRECTS — Legacy URLs → Language-prefixed URLs
   // These complement the middleware-level redirects.

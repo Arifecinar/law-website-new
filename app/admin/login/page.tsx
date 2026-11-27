@@ -41,7 +41,7 @@ export default function AdminLoginPage() {
     <div className="min-h-[60vh] flex items-center">
       <div className="container mx-auto px-4 lg:px-8 max-w-md">
         <div className="mb-8">
-          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/tr" className="text-sm text-muted-foreground hover:text-foreground">
             ← Siteye dön
           </Link>
         </div>

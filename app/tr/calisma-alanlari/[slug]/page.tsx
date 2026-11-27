@@ -40,32 +40,33 @@ export async function generateMetadata({
 
     const url = `${CANONICAL_BASE}/tr/calisma-alanlari/${slug}`
 
-    // TR → EN slug mapping for bidirectional hreflang
+    // TR → EN strict 1-to-1 slug mapping for bidirectional hreflang
     const trToEnSlugMap: Record<string, string> = {
         "is-hukuku": "employment",
         "gayrimenkul-hukuku": "real-estate",
         "miras-hukuku": "estate-planning",
-        "aile-hukuku": "litigation",
         "ceza-hukuku": "litigation",
         "ticaret-hukuku": "corporate",
     }
     const enSlug = trToEnSlugMap[slug]
-    const enUrl = enSlug
-        ? `${CANONICAL_BASE}/en/practice-areas/${enSlug}`
-        : `${CANONICAL_BASE}/en/practice-areas`
+    const alternates: Metadata["alternates"] = {
+        canonical: url,
+        ...(enSlug
+            ? {
+                  languages: {
+                      tr: url,
+                      en: `${CANONICAL_BASE}/en/practice-areas/${enSlug}`,
+                      "x-default": url,
+                  },
+              }
+            : {}),
+    }
 
     return {
         title: area.title,
         description: area.metaDescription,
         keywords: area.keywords,
-        alternates: {
-            canonical: url,
-            languages: {
-                tr: url,
-                en: enUrl,
-                "x-default": url,
-            },
-        },
+        alternates,
         openGraph: {
             type: "website",
             url,

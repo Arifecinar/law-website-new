@@ -407,7 +407,7 @@ export default async function PracticeAreaPage({ params }: { params: Promise<{ s
     </div>
   )
 }
-// ── EN → TR slug mapping for hreflang ────────────────────────────────────────
+// ── EN → TR strict 1-to-1 slug mapping for bidirectional hreflang ────────────
 const enToTrSlugMap: Record<string, string> = {
   employment: "is-hukuku",
   "real-estate": "gayrimenkul-hukuku",
@@ -426,22 +426,24 @@ export async function generateMetadata(
   const description = area?.description || "Explore our legal practice areas and services."
   const url = `${base}/en/practice-areas/${slug}`
 
-  // If a direct TR equivalent exists, link to that detail page; otherwise fall back to list
+  // Only emit hreflang when a strict 1-to-1 TR counterpart exists
   const trSlug = enToTrSlugMap[slug]
-  const trUrl = trSlug
-    ? `${base}/tr/calisma-alanlari/${trSlug}`
-    : `${base}/tr/calisma-alanlari`
+  const trUrl = trSlug ? `${base}/tr/calisma-alanlari/${trSlug}` : null
 
   return {
     title,
     description,
     alternates: {
       canonical: url,
-      languages: {
-        "en": url,
-        "tr": trUrl,
-        "x-default": trUrl,
-      },
+      ...(trUrl
+        ? {
+            languages: {
+              en: url,
+              tr: trUrl,
+              "x-default": trUrl,
+            },
+          }
+        : {}),
     },
     openGraph: {
       type: "website",

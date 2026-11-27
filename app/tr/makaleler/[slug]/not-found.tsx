@@ -22,7 +22,7 @@ export default function MakaleNotFound() {
                 <Link href="/tr/makaleler">Tüm Makalelere Dön</Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-2 bg-transparent">
-                <Link href="/">Ana Sayfaya Dön</Link>
+                <Link href="/tr">Ana Sayfaya Dön</Link>
               </Button>
             </div>
           </div>
