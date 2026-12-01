@@ -293,7 +293,7 @@ export default async function PracticeAreaPage({ params }: { params: Promise<{ s
                 "@type": "ListItem",
                 position: 1,
                 name: "Home",
-                item: process.env.NEXT_PUBLIC_SITE_URL || "https://www.taslawfirm.com.tr",
+                item: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.taslawfirm.com.tr"}/en`,
               },
               {
                 "@type": "ListItem",

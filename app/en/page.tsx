@@ -13,7 +13,9 @@ import { ScrollReveal } from "@/components/scroll-reveal"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Taş Law Firm & Consulting - İzmir",
+  title: {
+    absolute: "Taş Law Firm & Consulting - İzmir | Taş Law Firm",
+  },
   description:
     "Expert legal consulting and advocacy in employment, criminal, family, inheritance, commercial and real estate law in İzmir.",
   keywords: [
@@ -126,27 +128,9 @@ export default function HomePage() {
 
 
       {/* Latest Articles */}
-      <section className="py-12 md:py-16 lg:py-24">
-        <div className="container mx-auto px-4 lg:px-8">
-          <ScrollReveal className="max-w-3xl mx-auto text-center mb-8 md:mb-12 space-y-3 md:space-y-4">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-light text-balance">Latest Articles</h2>
-            <p className="text-base md:text-lg text-muted-foreground">Featured highlights from our legal insights</p>
-          </ScrollReveal>
-
-          <Suspense fallback={<div className="text-center text-muted-foreground py-12">Loading...</div>}>
-            <LatestArticles />
-          </Suspense>
-
-          <ScrollReveal delay={400} className="text-center mt-8 md:mt-10">
-            <Button asChild variant="outline" size="lg" className="border-2 bg-transparent btn-hover-scale">
-              <Link href="/en/articles">
-                All Articles
-                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={20} />
-              </Link>
-            </Button>
-          </ScrollReveal>
-        </div>
-      </section>
+      <Suspense fallback={null}>
+        <LatestArticles />
+      </Suspense>
 
       <section className="py-16 md:py-24 lg:py-32">
         <div className="container mx-auto px-4 lg:px-8">
@@ -393,71 +377,87 @@ async function LatestArticles() {
   const allCategories = await getCategories()
 
   const articles = (data || [])
-    .filter((a: any) => a.published !== false)
+    .filter((a: any) => a.published !== false && a.language === "en")
     .slice(0, 3)
 
   if (!articles.length) {
-    return (
-      <div className="text-center text-muted-foreground">No articles available yet.</div>
-    )
+    return null
   }
 
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {articles.map((article: any) => {
-        const image = article.image_url || "/placeholder.svg"
-        const categoryObj = article.category_id
-          ? allCategories.find((c: any) => c.id === article.category_id)
-          : null
-        const category = categoryObj?.name || article.category || "General"
-        const author = article.author || "Taş Law Firm"
-        const dateSrc = article.published_at || article.created_at
-        const dateText = dateSrc ? new Date(dateSrc).toLocaleDateString("en-US") : ""
-        return (
-          <Card
-            key={article.id}
-            className="border-2 border-border hover:border-accent/50 hover:shadow-xl transition-all duration-300 group flex flex-col overflow-hidden h-full"
-          >
-            <div className="relative h-52 w-full overflow-hidden bg-secondary/20 flex-shrink-0">
-              <Image
-                src={image}
-                alt={article.title}
-                fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            </div>
-            <CardContent className="p-6 flex flex-col flex-1">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="px-3 py-1 bg-accent/10 rounded-full border border-accent/20">
-                  <span className="text-xs font-medium text-accent">{category}</span>
+    <section className="py-12 md:py-16 lg:py-24">
+      <div className="container mx-auto px-4 lg:px-8">
+        <ScrollReveal className="max-w-3xl mx-auto text-center mb-8 md:mb-12 space-y-3 md:space-y-4">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-light text-balance">Latest Articles</h2>
+          <p className="text-base md:text-lg text-muted-foreground">Featured highlights from our legal insights</p>
+        </ScrollReveal>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {articles.map((article: any) => {
+            const image = article.image_url || "/placeholder.svg"
+            const categoryObj = article.category_id
+              ? allCategories.find((c: any) => c.id === article.category_id)
+              : null
+            const category = categoryObj?.name || article.category || "General"
+            const author = article.author || "Taş Law Firm"
+            const dateSrc = article.published_at || article.created_at
+            const dateText = dateSrc ? new Date(dateSrc).toLocaleDateString("en-US") : ""
+            return (
+              <Card
+                key={article.id}
+                className="border-2 border-border hover:border-accent/50 hover:shadow-xl transition-all duration-300 group flex flex-col overflow-hidden h-full"
+              >
+                <div className="relative h-52 w-full overflow-hidden bg-secondary/20 flex-shrink-0">
+                  <Image
+                    src={image}
+                    alt={article.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
                 </div>
-              </div>
-              <h3 className="text-xl font-serif font-semibold mb-3 group-hover:text-accent transition-colors break-words line-clamp-2">
-                {article.title}
-              </h3>
-              {article.excerpt && (
-                <p className="text-muted-foreground leading-relaxed mb-4 flex-1 break-words text-pretty line-clamp-3 text-sm">
-                  {article.excerpt}
-                </p>
-              )}
-              <div className="space-y-3 mt-auto">
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <span>{author}</span>
-                  <span>{dateText}</span>
-                </div>
-                <Link
-                  href={`/en/articles/${article.slug}`}
-                  className="inline-flex items-center text-accent hover:text-accent/80 font-medium group-hover:gap-3 gap-2 transition-all"
-                >
-                  Read More
-                  <ArrowRight size={16} />
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        )
-      })}
-    </div>
+                <CardContent className="p-6 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="px-3 py-1 bg-accent/10 rounded-full border border-accent/20">
+                      <span className="text-xs font-medium text-accent">{category}</span>
+                    </div>
+                  </div>
+                  <h3 className="text-xl font-serif font-semibold mb-3 group-hover:text-accent transition-colors break-words line-clamp-2">
+                    {article.title}
+                  </h3>
+                  {article.excerpt && (
+                    <p className="text-muted-foreground leading-relaxed mb-4 flex-1 break-words text-pretty line-clamp-3 text-sm">
+                      {article.excerpt}
+                    </p>
+                  )}
+                  <div className="space-y-3 mt-auto">
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <span>{author}</span>
+                      <span>{dateText}</span>
+                    </div>
+                    <Link
+                      href={`/en/articles/${article.slug}`}
+                      className="inline-flex items-center text-accent hover:text-accent/80 font-medium group-hover:gap-3 gap-2 transition-all"
+                    >
+                      Read More
+                      <ArrowRight size={16} />
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+
+        <ScrollReveal delay={400} className="text-center mt-8 md:mt-10">
+          <Button asChild variant="outline" size="lg" className="border-2 bg-transparent btn-hover-scale">
+            <Link href="/en/articles">
+              All Articles
+              <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={20} />
+            </Link>
+          </Button>
+        </ScrollReveal>
+      </div>
+    </section>
   )
 }

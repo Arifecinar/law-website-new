@@ -116,7 +116,7 @@ export default async function MakaleDetayPage({ params }: { params: Promise<{ sl
                   "@type": "ListItem",
                   position: 1,
                   name: "Ana Sayfa",
-                  item: process.env.NEXT_PUBLIC_SITE_URL || "https://www.taslawfirm.com.tr",
+                  item: `${process.env.NEXT_PUBLIC_SITE_URL || "https://www.taslawfirm.com.tr"}/tr`,
                 },
                 {
                   "@type": "ListItem",
