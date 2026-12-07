@@ -116,7 +116,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "LegalService",
               name: SITE_CONFIG.name,
-              url: CANONICAL_BASE,
+              url: `${CANONICAL_BASE}/tr`,
               telephone: SITE_CONFIG.phone,
               email: SITE_CONFIG.email,
               image: `${CANONICAL_BASE}/law-firm-hero-image.jpg`,
@@ -143,7 +143,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: SITE_CONFIG.title,
-              url: CANONICAL_BASE,
+              url: `${CANONICAL_BASE}/tr`,
               inLanguage: ["tr", "en"],
               potentialAction: {
                 "@type": "SearchAction",

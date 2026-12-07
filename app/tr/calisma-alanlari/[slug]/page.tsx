@@ -108,7 +108,7 @@ export default async function CalismaAlaniDetayPage({
         provider: {
             "@type": "LegalService",
             name: "Taş Hukuk & Danışmanlık",
-            url: CANONICAL_BASE,
+            url: `${CANONICAL_BASE}/tr`,
             telephone: "+90 535 400 00 55",
             address: {
                 "@type": "PostalAddress",

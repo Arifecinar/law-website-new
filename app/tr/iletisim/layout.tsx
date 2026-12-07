@@ -50,7 +50,7 @@ export default function IletisimLayout({ children }: { children: React.ReactNode
             mainEntity: {
               "@type": "Organization",
               name: SITE_CONFIG.name,
-              url: CANONICAL_BASE,
+              url: `${CANONICAL_BASE}/tr`,
               contactPoint: [
                 {
                   "@type": "ContactPoint",
